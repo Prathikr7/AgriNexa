@@ -1,3 +1,4 @@
+
 // Mobile Navigation Menu
 
 const menuToggle = document.getElementById("menuToggle");
@@ -22,8 +23,6 @@ if (menuToggle && navLinks) {
 
     });
 
-    // Close menu after clicking a navigation link
-
     const navItems = navLinks.querySelectorAll("a");
 
     navItems.forEach(function (link) {
@@ -33,7 +32,6 @@ if (menuToggle && navLinks) {
             navLinks.classList.remove("active");
 
             menuToggle.setAttribute("aria-expanded", "false");
-
             menuToggle.setAttribute("aria-label", "Open navigation menu");
 
             menuToggle.textContent = "☰";
@@ -45,32 +43,53 @@ if (menuToggle && navLinks) {
 }
 
 
-// Contact Form Validation
+// Contact Form with Formspree
 
 const contactForm = document.getElementById("contactForm");
 
 if (contactForm) {
 
-    contactForm.addEventListener("submit", function (event) {
+    contactForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
-        const name = document.getElementById("name").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const subject = document.getElementById("subject").value.trim();
-        const message = document.getElementById("message").value.trim();
+        const submitButton = contactForm.querySelector('button[type="submit"]');
 
-        if (!name || !email || !subject || !message) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
 
-            alert("Please fill in all the fields.");
+        try {
 
-            return;
+            const response = await fetch(contactForm.action, {
+                method: "POST",
+                body: new FormData(contactForm),
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.ok) {
+
+                alert("Your message has been sent successfully!");
+
+                contactForm.reset();
+
+            } else {
+
+                alert("Unable to send your message. Please try again.");
+
+            }
+
+        } catch (error) {
+
+            alert("Network error. Please check your internet connection.");
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Send Message";
 
         }
-
-        alert("Your form has been validated successfully. Email sending is not configured yet.");
-
-        contactForm.reset();
 
     });
 
